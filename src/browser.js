@@ -42,7 +42,7 @@
     // Listen to a click on the canvas, and try to fill in the selected
     // colour based on the x,y coordinates chosen.
     canvas.addEventListener("click", (evt) => {
-      const { x, y } = getEventCoords(evt, canvas.getBoundingClientRect());
+      const { x, y } = getEventCoords(evt, canvas);
 
       console.log("User clicked the point x", x, "y", y);
       fillColour(x, y, selectedColour, context, unchangingContext, worker);
@@ -307,8 +307,12 @@
     return { canvas: tempCanvas, context: tempContext };
   }
 
-  function getEventCoords(evt, nodeRect) {
+  function getEventCoords(evt, canvas) {
+    const nodeRect = canvas.getBoundingClientRect()
+    
     let x, y;
+
+    // Never, Click is PointerEvent, but I don't care
     if (evt.touches && evt.touches.length > 0) {
       x = evt.touches[0].clientX;
       y = evt.touches[0].clientY;
@@ -316,7 +320,11 @@
       x = evt.clientX;
       y = evt.clientY;
     }
-    return { x: Math.round(x - nodeRect.x), y: Math.round(y - nodeRect.y) };
+    
+    const offsetX = Math.round(canvas.width / nodeRect.width * (x - nodeRect.x))
+    const offsetY = Math.round(canvas.height / nodeRect.height * (y - nodeRect.y))
+  
+    return { x: offsetX, y: offsetY };
   }
 
   // https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Pixel_manipulation_with_canvas
