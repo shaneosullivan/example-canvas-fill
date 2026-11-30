@@ -309,8 +309,8 @@ function fillImage(
 
   let [r, g, b] = colourStringToRgb(colour);
 
-  const visited = {};
-  const added = {};
+  const visited = new Set();
+  const added = new Set();
 
   let processedPointsCount = 0;
 
@@ -318,13 +318,15 @@ function fillImage(
     if (xCoord < 0 || xCoord > width - 1 || yCoord < 0 || yCoord > height - 1) {
       return;
     }
-    const key = xCoord + "," + yCoord;
-    if (!added[key] && !visited[key]) {
+    
+    const candidateCoord = yCoord * width + xCoord;
+    
+    if (!added.has(candidateCoord) && !visited.has(candidateCoord)) {
       candidatePoints.push({
         x: xCoord,
         y: yCoord,
       });
-      added[key] = true;
+      added.add(candidateCoord);
     }
   }
 
@@ -362,13 +364,14 @@ function fillImage(
 
   while ((point = candidatePoints.shift())) {
     const visitedKey = `${point.x},${point.y}`;
+    const visitedCoord = point.y * width + point.x
 
-    if (!visited[visitedKey]) {
+    if (!visited.has(visitedCoord)) {
       const pointIdx = getPointIdx(point.x, point.y);
 
       const alphaIdx = pointIdx + 3;
-      visited[visitedKey] = true;
-      delete added[visitedKey];
+      visited.add(visitedCoord);
+      added.delete(visitedCoord);
 
       if (currentImageData.length < alphaIdx) {
         continue;
